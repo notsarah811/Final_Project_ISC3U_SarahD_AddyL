@@ -16,6 +16,7 @@ clock = pygame.time.Clock()
 
 pygame.mixer.music.load("housewife.mp3")
 pygame.mixer.music.set_volume(0.5)
+pygame.mixer.music.play(-1)
 
 
 #VARIABLES
@@ -33,7 +34,11 @@ r_key_spawn_time = 5
 key_current_time = 0
 key_speed = 3
 
-l_key_spawn = [5, 10, 20]
+l_key_spawn = [2, 10, 20]
+ml_key_spawn = [4, 10, 20]
+mr_key_spawn = [6, 14, 20]
+r_key_spawn = [8, 14, 20]
+
 
 #COLOURS
 YELLOW = (238,175,97)
@@ -57,10 +62,6 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    
-    pygame.mixer.music.play(-1)
-
-    start_time = pygame.mixer.music.get_pos() #in milliseconds
     
     screen.fill(PINK)
 
@@ -124,25 +125,30 @@ while running:
     """
 
     current_time = time.time()
-    if current_time >= l_key_spawn_time:
-        piano_keys_l.append([l_key_x, l_key_y])
-        l_key_spawn_time = current_time + 2
+    spawn_time = current_time - start_time
+    if len(l_key_spawn) > 0:
+        if spawn_time >= l_key_spawn[0]:
+            piano_keys_l.append([l_key_x, l_key_y])
+            l_key_spawn.pop(0)
 
     #MID-LEFT KEY
-    if current_time >= ml_key_spawn_time:
-        piano_keys_ml.append([ml_key_x, ml_key_y])
-        ml_key_spawn_time = current_time + 4
+    if len(ml_key_spawn) > 0:
+        if spawn_time >= ml_key_spawn[0]:
+            piano_keys_ml.append([ml_key_x, ml_key_y])
+            ml_key_spawn.pop(0)
 
-    #LEFT KEY
-    if current_time >= mr_key_spawn_time:
-        piano_keys_mr.append([mr_key_x, mr_key_y])
-        mr_key_spawn_time = current_time + 6
+    #MID-RIGHT KEY
+    if len(mr_key_spawn) > 0:
+        if spawn_time >= mr_key_spawn[0]:
+            piano_keys_mr.append([mr_key_x, mr_key_y])
+            mr_key_spawn.pop(0)
 
-    #LEFT KEY
-    if current_time >= r_key_spawn_time:
-        piano_keys_r.append([r_key_x, r_key_y])
-        r_key_spawn_time = current_time + 8
-            
+    #RIGHT KEY
+    if len(r_key_spawn) > 0:
+        if spawn_time >= r_key_spawn[0]:
+            piano_keys_r.append([r_key_x, r_key_y])
+            r_key_spawn.pop(0)
+
     for key in piano_keys_l: #checks direction of bullet and moves it accordingly
         key[1] += key_speed
         key_hitbox = pygame.Rect(25, key[1], 50, 100)
