@@ -14,40 +14,60 @@ screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 pygame.display.set_caption("Final Assignment")
 clock = pygame.time.Clock()
 
+
 pygame.mixer.music.load("housewife.mp3")
 pygame.mixer.music.set_volume(0.5)
+pygame.mixer.music.play(-1)
 
+#initializes spawn times
+start_time = time.time()
+l_key_spawn_time = start_time + 2
+ml_key_spawn_time = start_time + 4
+mr_key_spawn_time = start_time + 6
+r_key_spawn_time = start_time + 8
 
-#VARIABLES
+key_speed = 3
+
+#VARIABLEs
 running = True
 piano_keys_l = []
 piano_keys_ml = []
 piano_keys_mr = []
 piano_keys_r = []
-start_time = time.time()
-current_time = 0
-l_key_spawn_time = 5
-ml_key_spawn_time = 5
-mr_key_spawn_time = 5
-r_key_spawn_time = 5
-key_current_time = 0
-key_speed = 3
 
-l_key_spawn = [5, 10, 20]
 
 #COLOURS
-YELLOW = (238,175,97)
-SALMON = (251,144,98)
-CORAL = (238,93,108)
-PINK = (206,73,147)
+YELLOW = (238, 175, 97)
+SALMON = (251, 144, 98)
+CORAL = (238, 93, 108)
+PINK = (206, 73, 147)
 PURPLE = (166, 81, 189)
-DARK_PURPLE = (42,10,77)
+DARK_PURPLE = (42, 10, 77)
 TEAL = (114, 178, 181)
-
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 
 # t = turtle.Turtle()
+def draw_sunset_background():
+    """Draws a layered Miami sunset sky and sun."""
+# Sky stripes
+    pygame.draw.rect(screen, DARK_PURPLE, (0, 0, SCREEN_WIDTH, 140))
+    pygame.draw.rect(screen, PURPLE, (0, 140, SCREEN_WIDTH, 110))
+    pygame.draw.rect(screen, PINK, (0, 250, SCREEN_WIDTH, 100))
+    pygame.draw.rect(screen, CORAL, (0, 350, SCREEN_WIDTH, 90))
+    pygame.draw.rect(screen, SALMON, (0, 440, SCREEN_WIDTH, 80))
+# Retro Sunset Sun
+    pygame.draw.circle(screen, YELLOW, (SCREEN_WIDTH // 2, 430), 85)
+# Horizon ines across the bottom of the sun
+    pygame.draw.rect(screen, SALMON, (110, 445, 180, 6))
+    pygame.draw.rect(screen, SALMON, (110, 460, 180, 10))
+    pygame.draw.rect(screen, SALMON, (110, 480, 180, 14))
+
+    # Ocean Floor at the bottom
+    pygame.draw.rect(screen, DARK_PURPLE, (0, 520, SCREEN_WIDTH, 180))
+    pygame.draw.line(screen, TEAL, (0, 520), (SCREEN_WIDTH, 520), 4)
+
+
 
 #GAME LOOP
 while running:
@@ -62,7 +82,7 @@ while running:
 
     start_time = pygame.mixer.music.get_pos() #in milliseconds
     
-    screen.fill(PINK)
+    draw_sunset_background()
 
     """
     pygame.draw.rect(screen, YELLOW, (50, 400, 50, 50))
@@ -79,8 +99,8 @@ while running:
     pygame.draw.rect(screen, BLACK, (100, (SCREEN_HEIGHT - 125), 4, 125))
     pygame.draw.rect(screen, BLACK, (200, (SCREEN_HEIGHT - 125), 4, 125))
     pygame.draw.rect(screen, BLACK, (300, (SCREEN_HEIGHT - 125), 4, 125))
-    
-    left_key = pygame.Rect(25, 575, 50, 100)
+     # Hit zones (targets)
+  
     l_key_x = 25
     l_key_y = 0
 
@@ -114,7 +134,7 @@ while running:
 
     if keys[pygame.K_l]:
         pygame.draw.rect(screen, TEAL, (right_key))
-
+    
     #LEFT KEY
     """
     current_time = time.time()
@@ -151,26 +171,40 @@ while running:
         pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
 
-    for key in piano_keys_ml:
+    current_time = time.time()
+    if current_time >= l_key_spawn_time:
+        piano_keys_l.append([25, 0])
+        l_key_spawn_time = current_time + 2
+
+    if current_time >= ml_key_spawn_time:
+        piano_keys_ml.append([125, 0])
+        ml_key_spawn_time = current_time + 4
+
+    if current_time >= mr_key_spawn_time:
+        piano_keys_mr.append([225, 0])
+        mr_key_spawn_time = current_time + 6
+        for key in piano_keys_ml[:]:
         key[1] += key_speed
-        key_hitbox = pygame.Rect(125, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_a]:
+        key_hitbox = pygame.Rect(key[0], key[1], 50, 100)
+        if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_f]:
             piano_keys_ml.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+        else:
+            pygame.draw.rect(screen, TEAL, key_hitbox)
 
-    for key in piano_keys_mr:
+    for key in piano_keys_mr[:]:
         key[1] += key_speed
-        key_hitbox = pygame.Rect(225, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_a]:
+        key_hitbox = pygame.Rect(key[0], key[1], 50, 100)
+        if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_j]:
             piano_keys_mr.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+        else:
+            pygame.draw.rect(screen, TEAL, key_hitbox)
 
-    for key in piano_keys_r:
+    for key in piano_keys_r[:]:
         key[1] += key_speed
-        key_hitbox = pygame.Rect(325, key[1], 50, 100)
-        if key_hitbox.colliderect(right_key) and keys[pygame.K_a]:
+        key_hitbox = pygame.Rect(key[0], key[1], 50, 100)
+        if key_hitbox.colliderect(right_key) and keys[pygame.K_l]:
             piano_keys_r.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+
 
     
     """
