@@ -160,21 +160,21 @@ while running:
     for key in piano_keys_ml:
         key[1] += key_speed
         key_hitbox = pygame.Rect(125, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_a]:
+        if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_f]:
             piano_keys_ml.remove(key)
         pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
     for key in piano_keys_mr:
         key[1] += key_speed
         key_hitbox = pygame.Rect(225, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_a]:
+        if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_j]:
             piano_keys_mr.remove(key)
         pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
     for key in piano_keys_r:
         key[1] += key_speed
         key_hitbox = pygame.Rect(325, key[1], 50, 100)
-        if key_hitbox.colliderect(right_key) and keys[pygame.K_a]:
+        if key_hitbox.colliderect(right_key) and keys[pygame.K_l]:
             piano_keys_r.remove(key)
         pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
