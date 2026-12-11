@@ -20,19 +20,53 @@ pygame.mixer.music.load("ebwtrtw.mp3")
 pygame.mixer.music.set_volume(0.5)
 pygame.mixer.music.play(-1)
 
-#initializes spawn times
+#-----VARIABLES-----
+running = True
+
+menu = True
+song_menu = False
+game_started = False
+settings_menu = False
+shop_menu = False
+
 start_time = time.time()
-l_key_spawn= []
-ml_key_spawn = []
-mr_key_spawn = []
-r_key_spawn = []
+current_time = 0
+l_key_spawn_time = 5
+ml_key_spawn_time = 5
+mr_key_spawn_time = 5
+r_key_spawn_time = 5
+key_current_time = 0
 
-key_speed = 3
+key_speed = 5
 
-l_key_spawn = [1.0, 3.0, 5.0, 7.0]
-ml_key_spawn = [1.5, 3.5, 5.5, 7.5]
-mr_key_spawn = [2.0, 4.0, 6.0, 8.0]
-r_key_spawn = [2.5, 4.5, 6.5, 8.5]
+l_bigkey_height = 1000
+ml_bigkey_height = 1000
+mr_bigkey_height = 1000
+r_bigkey_height = 1000
+
+l_bigkey_y = -1000
+ml_bigkey_y = -1000
+mr_bigkey_y = -1000
+r_bigkey_y = -1000
+
+l_key_spawn = [5.5, 6.75, 8, 8.5, 13.5, 13.75]
+ml_key_spawn = [5.65, 6.75, 13.5 ]
+mr_key_spawn = [5.80, 6.5, 9.5, 10.3, 11.1, 13.3]
+r_key_spawn = [6.5, 9.9, 10.7, 11.1, 11.5, 13, 13.75]
+
+l_bigkey_spawn = [0, ]
+ml_bigkey_spawn = [0, 9, 13.9]
+mr_bigkey_spawn = [0, 13.9]
+r_bigkey_spawn = [0, ]
+
+piano_keys_l = []
+piano_keys_ml = []
+piano_keys_mr = []
+piano_keys_r = []
+
+#-----MUSIC-----aa
+if game_started == True:
+    pygame.mixer.music.play(-1)
 
 
 #COLOURS
@@ -77,58 +111,39 @@ while running:
             running = False
 
 
-    start_time = pygame.mixer.music.get_pos() #in milliseconds
+    #start_time = pygame.mixer.music.get_pos() #in milliseconds
     
     draw_sunset_background()
 
 # Draw piano key deck at the bottom
-    pygame.draw.rect(screen, WHITE, (0, SCREEN_HEIGHT - 125, 400, 125))
-    pygame.draw.rect(screen, BLACK, (100, SCREEN_HEIGHT - 125, 4, 125))
-    pygame.draw.rect(screen, BLACK, (200, SCREEN_HEIGHT - 125, 4, 125))
-    pygame.draw.rect(screen, BLACK, (300, SCREEN_HEIGHT - 125, 4, 125))
+    pygame.draw.rect(screen, WHITE, (0, (SCREEN_HEIGHT - 125), 400, 125))
+        
+    pygame.draw.rect(screen, BLACK, (100, (SCREEN_HEIGHT - 125), 4, 125))
+    pygame.draw.rect(screen, BLACK, (200, (SCREEN_HEIGHT - 125), 4, 125))
+    pygame.draw.rect(screen, BLACK, (300, (SCREEN_HEIGHT - 125), 4, 125))
 
-    # Hit zones (targets)
+
+
+        
     left_key = pygame.Rect(25, 575, 50, 100)
-    mid_left_key = pygame.Rect(125, 575, 50, 100)
-    mid_right_key = pygame.Rect(225, 575, 50, 100)
-    right_key = pygame.Rect(325, 575, 50, 100)
-
     l_key_x = 25
-    l_key_y = 0
+    l_key_y = -100
 
     mid_left_key = pygame.Rect(125, 575, 50, 100)
     ml_key_x = 125
-    ml_key_y = 0
+    ml_key_y = -100
 
     mid_right_key = pygame.Rect(225, 575, 50, 100)
     mr_key_x = 225
-    mr_key_y = 0
+    mr_key_y = -100
 
     right_key = pygame.Rect(325, 575, 50, 100)
     r_key_x = 325
-    r_key_y = 0
-    
-    pygame.draw.rect(screen, BLACK, (left_key))
-    pygame.draw.rect(screen, BLACK, (mid_left_key))
-    pygame.draw.rect(screen, BLACK, (mid_right_key))
-    pygame.draw.rect(screen, BLACK, (right_key))
+    r_key_y = -100
+        
+        
 
-    left_key = pygame.Rect(25, 575, 50, 100)
-    l_key_x = 25
-    l_key_y = 0
 
-    mid_left_key = pygame.Rect(125, 575, 50, 100)
-    ml_key_x = 125
-    ml_key_y = 0
-
-    mid_right_key = pygame.Rect(225, 575, 50, 100)
-    mr_key_x = 225
-    mr_key_y = 0
-
-    right_key = pygame.Rect(325, 575, 50, 100)
-    r_key_x = 325
-    r_key_y = 0
-    
     pygame.draw.rect(screen, BLACK, (left_key))
     pygame.draw.rect(screen, BLACK, (mid_left_key))
     pygame.draw.rect(screen, BLACK, (mid_right_key))
@@ -136,7 +151,7 @@ while running:
 
     keys = pygame.key.get_pressed()
 
-    
+        
     if keys[pygame.K_a]:
         pygame.draw.rect(screen, TEAL, (left_key))
     if keys[pygame.K_f]:
@@ -145,87 +160,156 @@ while running:
     if keys[pygame.K_j]:
         pygame.draw.rect(screen, TEAL, (mid_right_key))
 
-    if keys[pygame.K_l]:
-        pygame.draw.rect(screen, TEAL, (right_key))
+        if keys[pygame.K_l]:
+            pygame.draw.rect(screen, TEAL, (right_key))
 
-    #LEFT KEY
-    """
-    current_time = time.time()
-    if current_time >= l_key_spawn_time:
-        piano_keys_l.append([l_key_x, l_key_y])
-        l_key_spawn_time = current_time + 2
-    """
+        #LEFT KEY
+        """
+        current_time = time.time()
+        if current_time >= l_key_spawn_time:
+            piano_keys_l.append([l_key_x, l_key_y])
+            l_key_spawn_time = current_time + 2
+        """
 
-    current_time = time.time()
-    spawn_time = current_time - start_time
+        current_time = time.time()
+        spawn_time = current_time - start_time
+        if len(l_key_spawn) > 0:
+            if spawn_time >= l_key_spawn[0]:
+                piano_keys_l.append([l_key_x, l_key_y, "short"])
+                l_key_spawn.pop(0)
 
-    if len(l_key_spawn) > 0:
-     if spawn_time >= l_key_spawn[0]:
-        piano_keys_l.append([l_key_x, l_key_y])
-        l_key_spawn.pop(0)
+        #MID-LEFT KEY
+        if len(ml_key_spawn) > 0:
+            if spawn_time >= ml_key_spawn[0]:
+                piano_keys_ml.append([ml_key_x, ml_key_y, "short"])
+                ml_key_spawn.pop(0)
 
-    #MID-LEFT KEY
-    if len(ml_key_spawn) > 0:
-        if spawn_time >= ml_key_spawn[0]:
-            piano_keys_ml.append([ml_key_x, ml_key_y])
-            ml_key_spawn.pop(0)
+        #MID-RIGHT KEY
+        if len(mr_key_spawn) > 0:
+            if spawn_time >= mr_key_spawn[0]:
+                piano_keys_mr.append([mr_key_x, mr_key_y, "short"])
+                mr_key_spawn.pop(0)
 
-    #MID-RIGHT KEY
-    if len(mr_key_spawn) > 0:
-        if spawn_time >= mr_key_spawn[0]:
-            piano_keys_mr.append([mr_key_x, mr_key_y])
-            mr_key_spawn.pop(0)
-
-    #RIGHT KEY
-    if len(r_key_spawn) > 0:
-        if spawn_time >= r_key_spawn[0]:
-            piano_keys_r.append([r_key_x, r_key_y])
-            r_key_spawn.pop(0)
-
-    for key in piano_keys_l: 
-        key[1] += key_speed
-        key_hitbox = pygame.Rect(25, key[1], 50, 100)
-        if key_hitbox.colliderect(left_key) and keys[pygame.K_a]:
-            piano_keys_l.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+        #RIGHT KEY
+        if len(r_key_spawn) > 0:
+            if spawn_time >= r_key_spawn[0]:
+                piano_keys_r.append([r_key_x, r_key_y, "short"])
+                r_key_spawn.pop(0)
 
 
-    for key in piano_keys_ml:
-        key[1] += key_speed
-        key_hitbox = pygame.Rect(125, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_a]:
-            piano_keys_ml.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
-    for key in piano_keys_mr:
-        key[1] += key_speed
-        key_hitbox = pygame.Rect(225, key[1], 50, 100)
-        if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_a]:
-            piano_keys_mr.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
-    for key in piano_keys_r:
-        key[1] += key_speed
-        key_hitbox = pygame.Rect(325, key[1], 50, 100)
-        if key_hitbox.colliderect(right_key) and keys[pygame.K_a]:
-            piano_keys_r.remove(key)
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+
+        if len(l_bigkey_spawn) > 0:
+            if spawn_time >= l_bigkey_spawn[0]:
+                piano_keys_l.append([l_key_x, l_bigkey_y, "big"])
+                l_bigkey_spawn.pop(0)
+
+        #MID-LEFT KEY
+        if len(ml_bigkey_spawn) > 0:
+            if spawn_time >= ml_bigkey_spawn[0]:
+                piano_keys_ml.append([ml_key_x, ml_bigkey_y, "big"])
+                print(ml_bigkey_spawn[0])
+                ml_bigkey_spawn.pop(0)
+
+        #MID-RIGHT KEY
+        if len(mr_bigkey_spawn) > 0:
+            if spawn_time >= mr_bigkey_spawn[0]:
+                piano_keys_mr.append([mr_key_x, mr_bigkey_y, "big"])
+                mr_bigkey_spawn.pop(0)
+
+        #RIGHT KEY
+        if len(r_bigkey_spawn) > 0:
+            if spawn_time >= r_bigkey_spawn[0]:
+                piano_keys_r.append([r_key_x, r_bigkey_y, "big"])
+                r_bigkey_spawn.pop(0)
+
+
+
+        for key in piano_keys_l: #checks direction of bullet and moves it accordingly
+            if key[2] == "short":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(25, key[1], 50, 100)
+                if key_hitbox.colliderect(left_key) and keys[pygame.K_a]:
+                    piano_keys_l.remove(key)
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+            elif key[2] == "big":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(25, key[1], 50, l_bigkey_height)
+                if key_hitbox.colliderect(left_key) and keys[pygame.K_a]:
+                    l_bigkey_height -= key_speed
+                    if l_bigkey_height <= 50:
+                        piano_keys_l.remove(key)
+                        l_bigkey_height = 1000
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, l_bigkey_height))
+
+
+        for key in piano_keys_ml:
+            if key[2] == "short":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(125, key[1], 50, 100)
+                if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_f]:
+                        piano_keys_ml.remove(key)
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+            elif key[2] == "big":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(125, key[1], 50, ml_bigkey_height)
+                if key_hitbox.colliderect(mid_left_key) and keys[pygame.K_f]:
+                    ml_bigkey_height -= key_speed
+                    if ml_bigkey_height <= 50:
+                        piano_keys_ml.remove(key)
+                        ml_bigkey_height = 1000
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, ml_bigkey_height))
+
+        for key in piano_keys_mr:
+            if key[2] == "short":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(225, key[1], 50, 100)
+                if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_j]:
+                    piano_keys_mr.remove(key)
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+            elif key[2] == "big":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(225, key[1], 50, mr_bigkey_height)
+                if key_hitbox.colliderect(mid_right_key) and keys[pygame.K_j]:
+                    mr_bigkey_height -= key_speed
+                    if mr_bigkey_height <= 50:
+                        piano_keys_mr.remove(key)
+                        mr_bigkey_height = 1000
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, mr_bigkey_height))
+
+        for key in piano_keys_r:
+            if key[2] == "short":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(325, key[1], 50, 100)
+                if key_hitbox.colliderect(right_key) and keys[pygame.K_l]:
+                    piano_keys_r.remove(key)
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+            elif key[2] == "big":
+                key[1] += key_speed
+                key_hitbox = pygame.Rect(325, key[1], 50, r_bigkey_height)
+                if key_hitbox.colliderect(right_key) and keys[pygame.K_l]:
+                    r_bigkey_height -= key_speed
+                    if r_bigkey_height <= 50:
+                        piano_keys_r.remove(key)
+                        r_bigkey_height = 1000
+                pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, r_bigkey_height))
+
+        
+        """
+        
+        for key in piano_keys: 
+            print(piano_keys)
+            #key[1] += 1
+            pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
+
+        """
+        piano_keys_l = [key for key in piano_keys_l if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+        piano_keys_ml = [key for key in piano_keys_ml if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+        piano_keys_mr = [key for key in piano_keys_mr if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+        piano_keys_r = [key for key in piano_keys_r if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
 
     
-    """
-    
-    for key in piano_keys: 
-        print(piano_keys)
-        #key[1] += 1
-        pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
-
-    """
-    piano_keys_l = [key for key in piano_keys_l if 0 < key[0] < SCREEN_WIDTH - 50 and 0 < key[1] < SCREEN_HEIGHT]
-    piano_keys_ml = [key for key in piano_keys_ml if 0 < key[0] < SCREEN_WIDTH - 50 and 0 < key[1] < SCREEN_HEIGHT]
-    piano_keys_mr = [key for key in piano_keys_mr if 0 < key[0] < SCREEN_WIDTH - 50 and 0 < key[1] < SCREEN_HEIGHT]
-    piano_keys_r = [key for key in piano_keys_r if 0 < key[0] < SCREEN_WIDTH - 50 and 0 < key[1] < SCREEN_HEIGHT]
-
-   
     clock.tick(60)
     # Update the display
     pygame.display.flip()
@@ -234,4 +318,3 @@ while running:
 # Close Pygame
     
 pygame.quit()
-
