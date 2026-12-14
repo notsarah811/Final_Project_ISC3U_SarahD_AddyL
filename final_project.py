@@ -22,12 +22,18 @@ pygame.mixer.music.play(-1)
 
 #-----VARIABLES-----
 running = True
+key_speed = 3
+FPS = 60
+TARGET_Y = 575
+START_Y = -100
 
 menu = True
 song_menu = False
 game_started = False
 settings_menu = False
 shop_menu = False
+TARGET_Y = 575
+START_Y = -100
 
 start_time = time.time()
 current_time = 0
@@ -37,7 +43,10 @@ mr_key_spawn_time = 5
 r_key_spawn_time = 5
 key_current_time = 0
 
-key_speed = 5
+
+
+# Time it takes for a tile to fall from START_Y (-100) to TARGET_Y (575)
+FALL_TIME = (TARGET_Y - START_Y) / (key_speed * FPS)
 
 l_bigkey_height = 1000
 ml_bigkey_height = 1000
@@ -49,24 +58,30 @@ ml_bigkey_y = -1000
 mr_bigkey_y = -1000
 r_bigkey_y = -1000
 
-l_key_spawn = [5.5, 6.75, 8, 8.5, 13.5, 13.75]
-ml_key_spawn = [5.65, 6.75, 13.5 ]
-mr_key_spawn = [5.80, 6.5, 9.5, 10.3, 11.1, 13.3]
-r_key_spawn = [6.5, 9.9, 10.7, 11.1, 11.5, 13, 13.75]
 
-l_bigkey_spawn = [0, ]
-ml_bigkey_spawn = [0, 9, 13.9]
-mr_bigkey_spawn = [0, 13.9]
-r_bigkey_spawn = [0, ]
+# Your exact manual hit timestamps (in seconds)
+l_key_spawn  = [5.5, 6.75, 8.0, 8.5, 13.5, 13.75]
+ml_key_spawn = [5.65, 6.75, 13.5]
+mr_key_spawn = [5.80, 6.5, 9.5, 10.3, 11.1, 13.3]
+r_key_spawn  = [6.5, 9.9, 10.7, 11.1, 11.5, 13.0, 13.75]
+
+# Defined missing big-key lists (add timestamps here when ready)
+l_bigkey_spawn  = []
+ml_bigkey_spawn = []
+mr_bigkey_spawn = []
+r_bigkey_spawn  = []
+# Sort lists from earliest to latest
+for spawn_list in [
+    l_key_spawn, ml_key_spawn, mr_key_spawn, r_key_spawn,
+    l_bigkey_spawn, ml_bigkey_spawn, mr_bigkey_spawn, r_bigkey_spawn
+]:
+    spawn_list.sort()
 
 piano_keys_l = []
 piano_keys_ml = []
 piano_keys_mr = []
 piano_keys_r = []
 
-#-----MUSIC-----aa
-if game_started == True:
-    pygame.mixer.music.play(-1)
 
 
 #COLOURS
@@ -124,7 +139,7 @@ while running:
 
 
 
-        
+    #Target hitboxes    
     left_key = pygame.Rect(25, 575, 50, 100)
     l_key_x = 25
     l_key_y = -100
@@ -143,7 +158,7 @@ while running:
         
         
 
-
+    #Design of the keys
     pygame.draw.rect(screen, BLACK, (left_key))
     pygame.draw.rect(screen, BLACK, (mid_left_key))
     pygame.draw.rect(screen, BLACK, (mid_right_key))
@@ -151,7 +166,7 @@ while running:
 
     keys = pygame.key.get_pressed()
 
-        
+    #Highlight Pressed keys   
     if keys[pygame.K_a]:
         pygame.draw.rect(screen, TEAL, (left_key))
     if keys[pygame.K_f]:
@@ -163,35 +178,38 @@ while running:
         if keys[pygame.K_l]:
             pygame.draw.rect(screen, TEAL, (right_key))
 
+     # ----- SPAWN KEYS -----
+    elapsed_time = time.time() - start_time
+
         #LEFT KEY
-        """
+    """
         current_time = time.time()
         if current_time >= l_key_spawn_time:
             piano_keys_l.append([l_key_x, l_key_y])
             l_key_spawn_time = current_time + 2
         """
 
-        current_time = time.time()
-        spawn_time = current_time - start_time
-        if len(l_key_spawn) > 0:
+    current_time = time.time()
+    spawn_time = current_time - start_time
+    if len(l_key_spawn) > 0:
             if spawn_time >= l_key_spawn[0]:
                 piano_keys_l.append([l_key_x, l_key_y, "short"])
                 l_key_spawn.pop(0)
 
         #MID-LEFT KEY
-        if len(ml_key_spawn) > 0:
+    if len(ml_key_spawn) > 0:
             if spawn_time >= ml_key_spawn[0]:
                 piano_keys_ml.append([ml_key_x, ml_key_y, "short"])
                 ml_key_spawn.pop(0)
 
         #MID-RIGHT KEY
-        if len(mr_key_spawn) > 0:
+    if len(mr_key_spawn) > 0:
             if spawn_time >= mr_key_spawn[0]:
                 piano_keys_mr.append([mr_key_x, mr_key_y, "short"])
                 mr_key_spawn.pop(0)
 
         #RIGHT KEY
-        if len(r_key_spawn) > 0:
+    if len(r_key_spawn) > 0:
             if spawn_time >= r_key_spawn[0]:
                 piano_keys_r.append([r_key_x, r_key_y, "short"])
                 r_key_spawn.pop(0)
@@ -200,33 +218,33 @@ while running:
 
 
 
-        if len(l_bigkey_spawn) > 0:
+    if len(l_bigkey_spawn) > 0:
             if spawn_time >= l_bigkey_spawn[0]:
                 piano_keys_l.append([l_key_x, l_bigkey_y, "big"])
                 l_bigkey_spawn.pop(0)
 
         #MID-LEFT KEY
-        if len(ml_bigkey_spawn) > 0:
+    if len(ml_bigkey_spawn) > 0:
             if spawn_time >= ml_bigkey_spawn[0]:
                 piano_keys_ml.append([ml_key_x, ml_bigkey_y, "big"])
                 print(ml_bigkey_spawn[0])
                 ml_bigkey_spawn.pop(0)
 
         #MID-RIGHT KEY
-        if len(mr_bigkey_spawn) > 0:
+    if len(mr_bigkey_spawn) > 0:
             if spawn_time >= mr_bigkey_spawn[0]:
                 piano_keys_mr.append([mr_key_x, mr_bigkey_y, "big"])
                 mr_bigkey_spawn.pop(0)
 
         #RIGHT KEY
-        if len(r_bigkey_spawn) > 0:
+    if len(r_bigkey_spawn) > 0:
             if spawn_time >= r_bigkey_spawn[0]:
                 piano_keys_r.append([r_key_x, r_bigkey_y, "big"])
                 r_bigkey_spawn.pop(0)
 
 
-
-        for key in piano_keys_l: #checks direction of bullet and moves it accordingly
+    #left lane
+    for key in piano_keys_l: #checks direction of bullet and moves it accordingly
             if key[2] == "short":
                 key[1] += key_speed
                 key_hitbox = pygame.Rect(25, key[1], 50, 100)
@@ -243,8 +261,8 @@ while running:
                         l_bigkey_height = 1000
                 pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, l_bigkey_height))
 
-
-        for key in piano_keys_ml:
+    #mid-left lane
+    for key in piano_keys_ml:
             if key[2] == "short":
                 key[1] += key_speed
                 key_hitbox = pygame.Rect(125, key[1], 50, 100)
@@ -260,8 +278,8 @@ while running:
                         piano_keys_ml.remove(key)
                         ml_bigkey_height = 1000
                 pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, ml_bigkey_height))
-
-        for key in piano_keys_mr:
+    #mid-right lane
+    for key in piano_keys_mr:
             if key[2] == "short":
                 key[1] += key_speed
                 key_hitbox = pygame.Rect(225, key[1], 50, 100)
@@ -277,8 +295,8 @@ while running:
                         piano_keys_mr.remove(key)
                         mr_bigkey_height = 1000
                 pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, mr_bigkey_height))
-
-        for key in piano_keys_r:
+    #right lane
+    for key in piano_keys_r:
             if key[2] == "short":
                 key[1] += key_speed
                 key_hitbox = pygame.Rect(325, key[1], 50, 100)
@@ -296,7 +314,7 @@ while running:
                 pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, r_bigkey_height))
 
         
-        """
+    """
         
         for key in piano_keys: 
             print(piano_keys)
@@ -304,10 +322,10 @@ while running:
             pygame.draw.rect(screen, TEAL, (key[0], key[1], 50, 100))
 
         """
-        piano_keys_l = [key for key in piano_keys_l if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
-        piano_keys_ml = [key for key in piano_keys_ml if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
-        piano_keys_mr = [key for key in piano_keys_mr if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
-        piano_keys_r = [key for key in piano_keys_r if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+    piano_keys_l = [key for key in piano_keys_l if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+    piano_keys_ml = [key for key in piano_keys_ml if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+    piano_keys_mr = [key for key in piano_keys_mr if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
+    piano_keys_r = [key for key in piano_keys_r if 0 < key[0] < SCREEN_WIDTH - 50 and key[1] < SCREEN_HEIGHT]
 
     
     clock.tick(60)
